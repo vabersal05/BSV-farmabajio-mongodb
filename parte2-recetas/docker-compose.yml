@@ -1,0 +1,16 @@
+# Parte II - Servidor MongoDB individual para la colección de recetas
+# Uso:  docker compose up -d      (dentro de esta carpeta)
+name: farmabajio-parte2
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: farma-mongo
+    ports:
+      - "27020:27017"          # en Windows te conectas a localhost:27020
+    volumes:
+      - datos_recetas:/data/db # los datos sobreviven a 'docker compose down'
+      - ./:/scripts            # esta carpeta se ve dentro del contenedor como /scripts
+
+volumes:
+  datos_recetas:

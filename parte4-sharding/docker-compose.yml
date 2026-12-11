@@ -1,0 +1,50 @@
+# Parte IV - Clúster fragmentado pequeño:
+#   1 servidor de configuración (replica set de 1 nodo: rsConfig)
+#   2 shards (cada uno es un replica set de 1 nodo: rsShard1, rsShard2)
+#   1 mongos (router), que es la única puerta de entrada para la aplicación
+# Uso:  docker compose up -d      (dentro de esta carpeta)
+name: farmabajio-sharding
+
+services:
+  configsvr:
+    image: mongo:8.0
+    container_name: configsvr
+    hostname: configsvr
+    command: ["mongod", "--configsvr", "--replSet", "rsConfig", "--port", "27019", "--bind_ip_all"]
+    volumes: [datos_config:/data/configdb, ./:/scripts]
+    networks: [red_shard]
+
+  shard1:
+    image: mongo:8.0
+    container_name: shard1
+    hostname: shard1
+    command: ["mongod", "--shardsvr", "--replSet", "rsShard1", "--port", "27018", "--bind_ip_all"]
+    volumes: [datos_shard1:/data/db, ./:/scripts]
+    networks: [red_shard]
+
+  shard2:
+    image: mongo:8.0
+    container_name: shard2
+    hostname: shard2
+    command: ["mongod", "--shardsvr", "--replSet", "rsShard2", "--port", "27018", "--bind_ip_all"]
+    volumes: [datos_shard2:/data/db, ./:/scripts]
+    networks: [red_shard]
+
+  mongos:
+    image: mongo:8.0
+    container_name: mongos
+    hostname: mongos
+    command: ["mongos", "--configdb", "rsConfig/configsvr:27019", "--port", "27017", "--bind_ip_all"]
+    ports: ["27030:27017"]      # la aplicación (Python) se conecta a localhost:27030
+    volumes: [./:/scripts]
+    depends_on: [configsvr, shard1, shard2]
+    restart: unless-stopped     # si arranca antes de que el config server esté listo, se reintenta
+    networks: [red_shard]
+
+networks:
+  red_shard:
+
+volumes:
+  datos_config:
+  datos_shard1:
+  datos_shard2:

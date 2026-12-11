@@ -1,0 +1,38 @@
+# Parte III - Replica set de 3 servidores MongoDB (rsFarma)
+# Uso:  docker compose up -d      (dentro de esta carpeta)
+name: farmabajio-replica
+
+x-mongo: &mongo
+  image: mongo:8.0
+  command: ["mongod", "--replSet", "rsFarma", "--bind_ip_all", "--port", "27017"]
+  networks: [red_farma]
+
+services:
+  mongo1:
+    <<: *mongo
+    container_name: mongo1
+    hostname: mongo1
+    ports: ["27021:27017"]
+    volumes: [datos_m1:/data/db, ./:/scripts]
+
+  mongo2:
+    <<: *mongo
+    container_name: mongo2
+    hostname: mongo2
+    ports: ["27022:27017"]
+    volumes: [datos_m2:/data/db, ./:/scripts]
+
+  mongo3:
+    <<: *mongo
+    container_name: mongo3
+    hostname: mongo3
+    ports: ["27023:27017"]
+    volumes: [datos_m3:/data/db, ./:/scripts]
+
+networks:
+  red_farma:
+
+volumes:
+  datos_m1:
+  datos_m2:
+  datos_m3:
