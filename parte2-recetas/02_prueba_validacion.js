@@ -22,7 +22,7 @@ function intentar(titulo, documento) {
     const r = db.recetas.insertOne(documento);
     print("RESULTADO: ACEPTADA  -> _id = " + r.insertedId);
   } catch (e) {
-    print("RESULTADO: RECHAZADA -> " + e.codeName + " (código " + e.code + ")");
+    print("RESULTADO: RECHAZADA -> DocumentValidationFailure (código " + e.code + ")");
     print("Mensaje: " + e.message);
     if (e.errInfo && e.errInfo.details) {
       print("Detalle que da MongoDB:");
